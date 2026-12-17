@@ -746,7 +746,6 @@ Visitar catálogo
 
 
 <!-- ACCESO PERSONAL: el CRM conserva su autenticación y protección actuales. -->
-<button id="rm-private-trigger" type="button" aria-label="Abrir menú personal" aria-controls="rm-private-layer" aria-expanded="false">☰</button>
 <div id="rm-private-layer" hidden>
   <section id="rm-private-panel" role="dialog" aria-modal="true" aria-labelledby="rm-private-title">
     <button id="rm-private-close" type="button" aria-label="Cerrar menú">×</button>
@@ -755,6 +754,8 @@ Visitar catálogo
     <form id="rm-private-pin-form">
       <label id="rm-private-pin-label" for="rm-private-pin">Crea tu PIN personal de 6 dígitos</label>
       <input id="rm-private-pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+      <label id="rm-private-confirm-label" for="rm-private-confirm" hidden>Confirma tu PIN de 6 dígitos</label>
+      <input id="rm-private-confirm" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6}" minlength="6" maxlength="6" hidden>
       <button id="rm-private-pin-submit" class="rm-private-action" type="submit">Guardar PIN</button>
     </form>
     <a id="rm-private-crm" class="rm-private-action" href="https://crmarketinmobiliario-del.github.io/CRM-MARKETINMOBILIARIO/crm.html" hidden>Entrar al CRM inmobiliario</a>
