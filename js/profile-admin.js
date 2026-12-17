@@ -366,7 +366,7 @@
       return;
     }
     message(loginStatus, "Creando acceso…");
-    const { data, error } = await client.auth.signUp({ email, password });
+    const { data, error } = await client.auth.signUp({\n      email,\n      password,\n      options: {\n        emailRedirectTo: "https://ventasrodrigomaldonado-ux.github.io/RODRIGO-MALDONADO-PERFIL/"\n      }\n    });
     if (error) message(loginStatus, error.message);
     else if (data.session) await showSession(data.session);
     else message(loginStatus, "Cuenta creada. Revisa tu correo para confirmar el acceso y después inicia sesión.");
