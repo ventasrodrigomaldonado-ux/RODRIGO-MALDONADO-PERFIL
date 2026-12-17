@@ -17,6 +17,7 @@
   if (!trigger || !layer || !close || !form || !input || !confirmInput || !confirmLabel || !crm || !lock) return;
 
   let unlocked = false;
+  window.rmPrivateMenuUnlocked = false;
   let stored = null;
 
   function bytesToHex(bytes) {
@@ -36,6 +37,10 @@
 
   function renderLocked() {
     unlocked = false;
+    window.rmPrivateMenuUnlocked = false;
+    document.getElementById("rm-admin-login")?.setAttribute("hidden", "");
+    document.getElementById("rm-admin-dashboard")?.setAttribute("hidden", "");
+    window.dispatchEvent(new Event("rm-private-state"));
     crm.hidden = true;
     lock.hidden = true;
     form.hidden = false;
@@ -53,6 +58,8 @@
 
   function renderUnlocked() {
     unlocked = true;
+    window.rmPrivateMenuUnlocked = true;
+    window.dispatchEvent(new Event("rm-private-state"));
     form.hidden = true;
     crm.hidden = false;
     lock.hidden = false;
