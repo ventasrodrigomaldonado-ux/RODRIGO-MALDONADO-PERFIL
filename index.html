@@ -745,33 +745,18 @@ Visitar catálogo
 </footer>
 
 
-<!-- ACCESO PERSONAL PRIVADO -->
+<!-- ACCESO PERSONAL: el CRM conserva su autenticación y protección actuales. -->
 <button id="rm-private-trigger" type="button" aria-label="Abrir menú personal" aria-controls="rm-private-layer" aria-expanded="false">☰</button>
 <div id="rm-private-layer" hidden>
   <section id="rm-private-panel" role="dialog" aria-modal="true" aria-labelledby="rm-private-title">
     <button id="rm-private-close" type="button" aria-label="Cerrar menú">×</button>
     <h2 id="rm-private-title">Área personal</h2>
-    <p>Acceso privado del propietario. Los visitantes de tu perfil no necesitan iniciar sesión.</p>
-    <div id="rm-private-login-view">
-      <form id="rm-private-login">
-        <label for="rm-private-email">Correo electrónico</label>
-        <input id="rm-private-email" type="email" autocomplete="username" required>
-        <label for="rm-private-password">Contraseña</label>
-        <input id="rm-private-password" type="password" autocomplete="current-password" required>
-        <button class="rm-private-action" type="submit">Entrar de forma segura</button>
-      </form>
-    </div>
-    <div id="rm-private-content" hidden>
-      <p>Sesión activa: <strong data-profile-email></strong></p>
-      <button id="rm-private-crm" class="rm-private-action" type="button">Abrir CRM inmobiliario</button>
-      <button id="rm-private-logout" class="rm-private-action secondary" type="button">Cerrar sesión</button>
-    </div>
+    <p>Acceso del propietario. El CRM solicitará tu autenticación antes de mostrar información privada.</p>
+    <a id="rm-private-crm" class="rm-private-action" href="https://crmarketinmobiliario-del.github.io/CRM-MARKETINMOBILIARIO/crm.html">Entrar al CRM inmobiliario</a>
     <p id="rm-private-status" role="status" aria-live="polite"></p>
   </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/profile-supabase-config.js"></script>
 <script src="js/private-menu.js"></script>
 <script src="js/app.js"></script>
 
