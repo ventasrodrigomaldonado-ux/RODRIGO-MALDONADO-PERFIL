@@ -51,6 +51,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -e
           test -n "$ANDROID_KEYSTORE_BASE64"
           test -n "$ANDROID_KEYSTORE_PASSWORD"
           test -n "$ANDROID_KEY_ALIAS"
@@ -60,38 +61,53 @@ jobs:
           keytool -list -keystore android/app/perfil-release.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
           python3 - <<'PY'
           from pathlib import Path
+          import re
+
           p = Path("android/app/build.gradle")
           if not p.exists():
-              raise SystemExit("No se encontró android/app/build.gradle; revisar plantilla Android.")
+              raise SystemExit("No se encontró android/app/build.gradle.")
           s = p.read_text()
-          if "signingConfigs" in s and "perfil-release.jks" in s:
-              raise SystemExit("La configuración de firma ya existe; no se duplicó.")
-          s += """
 
-          android {
-              signingConfigs {
-                  release {
-                      storeFile file("perfil-release.jks")
-                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-                  }
-              }
-              buildTypes {
-                  release {
-                      signingConfig signingConfigs.release
-                  }
-              }
-          }
-          """
+          if "signingConfigs.release" in s:
+              raise SystemExit("La firma release ya está configurada; se detuvo para evitar duplicados.")
+
+          build_types = re.search(r"(?m)^(\s*)buildTypes\s*\{", s)
+          if not build_types:
+              raise SystemExit("No se encontró buildTypes en android/app/build.gradle.")
+
+          indent = build_types.group(1)
+          signing = (
+              indent + "signingConfigs {\n" +
+              indent + "    release {\n" +
+              indent + '        storeFile file("perfil-release.jks")\n' +
+              indent + '        storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")\n' +
+              indent + '        keyAlias System.getenv("ANDROID_KEY_ALIAS")\n' +
+              indent + '        keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n' +
+              indent + "    }\n" +
+              indent + "}\n"
+          )
+          s = s[:build_types.start()] + signing + s[build_types.start():]
+
+          build_types = re.search(r"(?m)^\s*buildTypes\s*\{", s)
+          release = re.search(r"(?m)^(\s*)release\s*\{", s[build_types.end():])
+          if not release:
+              raise SystemExit("No se encontró el bloque release dentro de buildTypes.")
+          pos = build_types.end() + release.end()
+          release_indent = release.group(1)
+          s = s[:pos] + "\n" + release_indent + "    signingConfig signingConfigs.release" + s[pos:]
           p.write_text(s)
+          print("Firma release insertada dentro del bloque android/buildTypes/release.")
           PY
 
       - name: Generar APK de lanzamiento firmada
-        run: cd android && ./gradlew assembleRelease
+        run: cd android && ./gradlew --no-daemon assembleRelease
 
       - name: Verificar firma de la APK
-        run: $ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner verify --verbose android/app/build/outputs/apk/release/app-release.apk
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
+          "$APKSIGNER" verify --verbose "$APK"
 
       - name: Publicar APK
         uses: actions/upload-artifact@v4
