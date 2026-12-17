@@ -54,6 +54,7 @@ jobs:
           test -n "$ANDROID_KEY_PASSWORD"
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/perfil-release.jks"
           cp "$RUNNER_TEMP/perfil-release.jks" android/app/perfil-release.jks
+          keytool -list -keystore android/app/perfil-release.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
           python3 - <<'PY'
           from pathlib import Path
           p = Path("android/app/build.gradle")
@@ -85,6 +86,9 @@ jobs:
 
       - name: Generar APK de lanzamiento firmada
         run: cd android && ./gradlew assembleRelease
+
+      - name: Verificar firma de la APK
+        run: $ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner verify --verbose android/app/build/outputs/apk/release/app-release.apk
 
       - name: Publicar APK
         uses: actions/upload-artifact@v4
