@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/private-menu.css">
 
 </head>
 
@@ -743,6 +744,126 @@ Visitar catálogo
 
 </footer>
 
+<button id="rm-private-trigger" type="button" aria-label="Abrir menú personal" aria-controls="rm-private-layer" aria-expanded="false">☰</button>
+
+
+<!-- ACCESO PERSONAL: el CRM conserva su autenticación y protección actuales. -->
+<div id="rm-private-layer" hidden>
+  <section id="rm-private-panel" role="dialog" aria-modal="true" aria-labelledby="rm-private-title">
+    <button id="rm-private-close" type="button" aria-label="Cerrar menú">×</button>
+    <h2 id="rm-private-title">Área personal</h2>
+    <p>Este espacio es personal y se protege con tu PIN. El acceso al CRM conserva su usuario y contraseña de Supabase.</p>
+    <form id="rm-private-pin-form">
+      <label id="rm-private-pin-label" for="rm-private-pin">Crea tu PIN personal de 6 dígitos</label>
+      <input id="rm-private-pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+      <label id="rm-private-confirm-label" for="rm-private-confirm" hidden>Confirma tu PIN de 6 dígitos</label>
+      <input id="rm-private-confirm" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6}" minlength="6" maxlength="6" hidden>
+      <button id="rm-private-pin-submit" class="rm-private-action" type="submit">Guardar PIN</button>
+    </form>
+    <a id="rm-private-crm" class="rm-private-action" href="https://crmarketinmobiliario-del.github.io/CRM-MARKETINMOBILIARIO/crm.html" hidden>Entrar al CRM inmobiliario</a>
+    <button id="rm-private-lock" class="rm-private-action secondary" type="button" hidden>Bloquear menú</button>
+    <p id="rm-private-status" role="status" aria-live="polite"></p>
+    <div id="rm-admin-login" hidden>
+      <h3>Administración del perfil</h3>
+      <p>Acceso exclusivo del propietario. Usa el correo administrador autorizado.</p>
+      <form id="rm-admin-login-form">
+        <label for="rm-admin-email">Correo administrador</label>
+        <input id="rm-admin-email" type="email" autocomplete="username" value="ventas.rodrigomaldonado@gmail.com" required>
+        <label for="rm-admin-password">Contraseña</label>
+        <input id="rm-admin-password" type="password" autocomplete="current-password" minlength="10" required>
+        <button class="rm-private-action" type="submit">Iniciar sesión</button>
+      </form>
+      <button id="rm-admin-signup" class="rm-private-action secondary" type="button">Crear mi acceso de administrador</button>
+      <p id="rm-admin-login-status" role="status" aria-live="polite"></p>
+    </div>
+    <div id="rm-admin-dashboard" hidden>
+      <div class="rm-admin-heading">
+        <h3>Administración</h3>
+        <span id="rm-admin-account"></span>
+        <button id="rm-admin-signout" class="rm-private-action secondary" type="button">Cerrar sesión administrativa</button>
+      </div>
+      <form id="rm-admin-profile-form" class="rm-admin-form">
+        <h3>Mi perfil profesional</h3>
+        <label for="rm-profile-name">Nombre</label>
+        <input id="rm-profile-name" required>
+        <label for="rm-profile-title">Título profesional</label>
+        <input id="rm-profile-title">
+        <label for="rm-profile-bio">Descripción profesional</label>
+        <textarea id="rm-profile-bio" rows="5"></textarea>
+        <label for="rm-profile-phone">Teléfono</label>
+        <input id="rm-profile-phone">
+        <label for="rm-profile-whatsapp">WhatsApp internacional</label>
+        <input id="rm-profile-whatsapp">
+        <label for="rm-profile-email">Correo público</label>
+        <input id="rm-profile-email" type="email">
+        <label for="rm-profile-facebook">Facebook</label>
+        <input id="rm-profile-facebook" type="url">
+        <label for="rm-profile-instagram">Instagram</label>
+        <input id="rm-profile-instagram" type="url">
+        <label for="rm-profile-zones">Zonas de trabajo (separadas por coma)</label>
+        <input id="rm-profile-zones" placeholder="Puerto Vallarta, Riviera Nayarit, Tepic">
+        <label for="rm-profile-specialties">Especialidades (separadas por coma)</label>
+        <input id="rm-profile-specialties" placeholder="Inversión, Luxury Real Estate">
+        <label for="rm-profile-photo-file">Fotografía personal</label>
+        <input id="rm-profile-photo-file" type="file" accept="image/jpeg,image/png,image/webp">
+        <input id="rm-profile-photo" type="hidden">
+        <label for="rm-profile-professional-photo-file">Fotografía profesional</label>
+        <input id="rm-profile-professional-photo-file" type="file" accept="image/jpeg,image/png,image/webp">
+        <input id="rm-profile-professional-photo" type="hidden">
+        <button id="rm-profile-save" class="rm-private-action" type="submit">Guardar perfil</button>
+        <p id="rm-profile-status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="rm-admin-spaces">
+        <div class="rm-admin-section-title">
+          <h3>Mis espacios inmobiliarios</h3>
+          <button id="rm-space-new" class="rm-private-action" type="button">Agregar espacio</button>
+        </div>
+        <div id="rm-admin-spaces-list"></div>
+        <form id="rm-admin-space-form" class="rm-admin-form">
+          <h3 id="rm-space-form-title">Agregar espacio</h3>
+          <input id="rm-space-id" type="hidden">
+          <label for="rm-space-title">Nombre del espacio</label>
+          <input id="rm-space-title" required>
+          <label for="rm-space-slug">Identificador corto</label>
+          <input id="rm-space-slug" placeholder="Se genera automáticamente si se deja vacío">
+          <label for="rm-space-category">Categoría</label>
+          <input id="rm-space-category">
+          <label for="rm-space-location">Ubicación</label>
+          <input id="rm-space-location">
+          <label for="rm-space-summary">Características principales</label>
+          <input id="rm-space-summary">
+          <label for="rm-space-description">Descripción</label>
+          <textarea id="rm-space-description" rows="3"></textarea>
+          <label for="rm-space-price">Precio o rango</label>
+          <input id="rm-space-price">
+          <label for="rm-space-url">Enlace público de la página independiente</label>
+          <input id="rm-space-url" type="url">
+          <label for="rm-space-cover-file">Fotografía de portada</label>
+          <input id="rm-space-cover-file" type="file" accept="image/jpeg,image/png,image/webp">
+          <input id="rm-space-cover" type="hidden">
+          <label for="rm-space-section">Ubicación dentro del perfil</label>
+          <select id="rm-space-section">
+            <option value="listado">Listado</option>
+            <option value="principal">Propiedades principales</option>
+          </select>
+          <label for="rm-space-order">Orden</label>
+          <input id="rm-space-order" type="number" value="0">
+          <label class="rm-admin-check" for="rm-space-published"><input id="rm-space-published" type="checkbox"> Publicar en el perfil</label>
+          <div class="rm-admin-form-actions">
+            <button id="rm-space-save" class="rm-private-action" type="submit">Guardar espacio</button>
+            <button id="rm-space-cancel" class="rm-private-action secondary" type="button">Cancelar</button>
+          </div>
+          <p id="rm-space-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/profile-admin.js"></script>
+<script src="js/private-menu.js"></script>
 <script src="js/app.js"></script>
 
 <script>

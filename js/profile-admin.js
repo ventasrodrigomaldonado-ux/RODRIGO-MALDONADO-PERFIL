@@ -1,0 +1,392 @@
+(() => {
+  "use strict";
+
+  const OWNER_EMAIL = "ventas.rodrigomaldonado@gmail.com";
+  const BUCKET = "rm-profile-media";
+  const client = window.supabase.createClient(
+    window.RM_SUPABASE_URL,
+    window.RM_SUPABASE_PUBLISHABLE_KEY
+  );
+
+  const $ = id => document.getElementById(id);
+  const loginPanel = $("rm-admin-login");
+  const dashboard = $("rm-admin-dashboard");
+  const loginForm = $("rm-admin-login-form");
+  const loginStatus = $("rm-admin-login-status");
+  const profileForm = $("rm-admin-profile-form");
+  const spacesList = $("rm-admin-spaces-list");
+  const spaceForm = $("rm-admin-space-form");
+  const spaceStatus = $("rm-admin-space-status");
+  let editingId = null;
+  let currentSession = null;
+
+  if (!loginPanel || !dashboard) return;
+
+  function message(target, value) {
+    target.textContent = value || "";
+  }
+
+  function publicImage(path) {
+    if (!path) return "";
+    if (/^(https?:|data:)/i.test(path) || path.startsWith("./") || path.startsWith("images/")) return path;
+    return client.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+
+  async function uploadImage(file, prefix) {
+    if (!file) return null;
+    if (!file.type.startsWith("image/")) throw new Error("Selecciona un archivo de imagen.");
+    if (file.size > 10 * 1024 * 1024) throw new Error("La imagen no debe superar 10 MB.");
+    const extension = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = prefix + "/" + crypto.randomUUID() + "." + extension;
+    const { error } = await client.storage.from(BUCKET).upload(path, file, {
+      cacheControl: "3600",
+      upsert: false,
+      contentType: file.type
+    });
+    if (error) throw error;
+    return path;
+  }
+
+  async function loadProfile() {
+    const { data, error } = await client.from("rm_profile_settings").select("*").eq("id", true).maybeSingle();
+    if (error) throw error;
+    if (!data) return;
+    $("rm-profile-name").value = data.full_name || "";
+    $("rm-profile-title").value = data.professional_title || "";
+    $("rm-profile-bio").value = data.biography || "";
+    $("rm-profile-phone").value = data.phone || "";
+    $("rm-profile-whatsapp").value = data.whatsapp || "";
+    $("rm-profile-email").value = data.email || "";
+    $("rm-profile-facebook").value = data.social_links?.facebook || "";
+    $("rm-profile-instagram").value = data.social_links?.instagram || "";
+    $("rm-profile-zones").value = (data.professional_data?.zonas || []).join(", ");
+    $("rm-profile-specialties").value = (data.professional_data?.especialidades || []).join(", ");
+    $("rm-profile-photo").value = data.personal_photo_path || "";
+    $("rm-profile-professional-photo").value = data.professional_photo_path || "";
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    const button = $("rm-profile-save");
+    button.disabled = true;
+    try {
+      let personalPhoto = $("rm-profile-photo").value.trim();
+      let professionalPhoto = $("rm-profile-professional-photo").value.trim();
+      const personalFile = $("rm-profile-photo-file").files[0];
+      const professionalFile = $("rm-profile-professional-photo-file").files[0];
+      if (personalFile) personalPhoto = await uploadImage(personalFile, "profile");
+      if (professionalFile) professionalPhoto = await uploadImage(professionalFile, "profile");
+      const record = {
+        id: true,
+        full_name: $("rm-profile-name").value.trim(),
+        professional_title: $("rm-profile-title").value.trim(),
+        biography: $("rm-profile-bio").value.trim(),
+        phone: $("rm-profile-phone").value.trim(),
+        whatsapp: $("rm-profile-whatsapp").value.trim(),
+        email: $("rm-profile-email").value.trim(),
+        personal_photo_path: personalPhoto || null,
+        professional_photo_path: professionalPhoto || null,
+        social_links: {
+          facebook: $("rm-profile-facebook").value.trim(),
+          instagram: $("rm-profile-instagram").value.trim()
+        },
+        professional_data: {
+          zonas: $("rm-profile-zones").value.split(",").map(value => value.trim()).filter(Boolean),
+          especialidades: $("rm-profile-specialties").value.split(",").map(value => value.trim()).filter(Boolean)
+        }
+      };
+      const { error } = await client.from("rm_profile_settings").upsert(record, { onConflict: "id" });
+      if (error) throw error;
+      $("rm-profile-photo").value = personalPhoto || "";
+      $("rm-profile-professional-photo").value = professionalPhoto || "";
+      message($("rm-profile-status"), "Datos del perfil guardados.");
+    } catch (error) {
+      message($("rm-profile-status"), error.message || "No se pudieron guardar los datos.");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function resetSpaceForm() {
+    editingId = null;
+    spaceForm.reset();
+    $("rm-space-id").value = "";
+    $("rm-space-form-title").textContent = "Agregar espacio";
+    $("rm-space-save").textContent = "Guardar espacio";
+  }
+
+  function fillSpaceForm(space) {
+    editingId = space.id;
+    $("rm-space-id").value = space.id;
+    $("rm-space-title").value = space.title || "";
+    $("rm-space-slug").value = space.slug || "";
+    $("rm-space-category").value = space.category || "";
+    $("rm-space-location").value = space.location || "";
+    $("rm-space-summary").value = space.summary || "";
+    $("rm-space-description").value = space.description || "";
+    $("rm-space-price").value = space.price_label || "";
+    $("rm-space-cover").value = space.cover_path || "";
+    $("rm-space-url").value = space.public_url || "";
+    $("rm-space-section").value = space.display_section || "listado";
+    $("rm-space-published").checked = !!space.is_published;
+    $("rm-space-order").value = space.sort_order ?? 0;
+    $("rm-space-form-title").textContent = "Editar espacio";
+    $("rm-space-save").textContent = "Actualizar espacio";
+    $("rm-space-title").focus();
+  }
+
+  async function loadSpaces() {
+    const { data, error } = await client.from("rm_spaces").select("*").order("display_section").order("sort_order").order("created_at");
+    if (error) throw error;
+    spacesList.replaceChildren();
+    (data || []).forEach(space => {
+      const item = document.createElement("div");
+      item.className = "rm-admin-space-row";
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = space.title;
+      const detail = document.createElement("small");
+      detail.textContent = (space.display_section === "principal" ? "Principal" : "Listado") + " · " + (space.is_published ? "Publicado" : "Oculto");
+      info.append(name, detail);
+      const actions = document.createElement("div");
+      actions.className = "rm-admin-space-actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "Editar";
+      edit.addEventListener("click", () => fillSpaceForm(space));
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.textContent = space.is_published ? "Ocultar" : "Publicar";
+      toggle.addEventListener("click", async () => {
+        const { error: updateError } = await client.from("rm_spaces").update({ is_published: !space.is_published }).eq("id", space.id);
+        if (updateError) message(spaceStatus, updateError.message);
+        else await loadSpaces();
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Eliminar";
+      remove.addEventListener("click", async () => {
+        if (!window.confirm("¿Eliminar el espacio " + space.title + "?")) return;
+        const { error: deleteError } = await client.from("rm_spaces").delete().eq("id", space.id);
+        if (deleteError) message(spaceStatus, deleteError.message);
+        else {
+          if (editingId === space.id) resetSpaceForm();
+          await loadSpaces();
+        }
+      });
+      actions.append(edit, toggle, remove);
+      item.append(info, actions);
+      spacesList.append(item);
+    });
+  }
+
+  async function saveSpace(event) {
+    event.preventDefault();
+    const button = $("rm-space-save");
+    button.disabled = true;
+    try {
+      let cover = $("rm-space-cover").value.trim();
+      const file = $("rm-space-cover-file").files[0];
+      if (file) cover = await uploadImage(file, "spaces");
+      const title = $("rm-space-title").value.trim();
+      const record = {
+        title,
+        slug: $("rm-space-slug").value.trim() || title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+        category: $("rm-space-category").value.trim(),
+        location: $("rm-space-location").value.trim(),
+        summary: $("rm-space-summary").value.trim(),
+        description: $("rm-space-description").value.trim(),
+        price_label: $("rm-space-price").value.trim(),
+        cover_path: cover || null,
+        public_url: $("rm-space-url").value.trim(),
+        display_section: $("rm-space-section").value,
+        is_published: $("rm-space-published").checked,
+        sort_order: Number($("rm-space-order").value || 0)
+      };
+      const result = editingId
+        ? await client.from("rm_spaces").update(record).eq("id", editingId)
+        : await client.from("rm_spaces").insert(record);
+      if (result.error) throw result.error;
+      message(spaceStatus, "Espacio guardado.");
+      resetSpaceForm();
+      await loadSpaces();
+    } catch (error) {
+      message(spaceStatus, error.message || "No se pudo guardar el espacio.");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function renderPublicContent() {
+    const [{ data: profile }, { data: spaces }] = await Promise.all([
+      client.from("rm_profile_settings").select("*").eq("id", true).maybeSingle(),
+      client.from("rm_spaces").select("*").eq("is_published", true).order("display_section").order("sort_order")
+    ]);
+    if (profile) {
+      const name = document.querySelector("#perfil .section-header h2");
+      const bio = document.querySelectorAll("#perfil .about-text p");
+      const image = document.querySelector("#perfil .about-image img");
+      if (name && profile.full_name) name.textContent = profile.full_name;
+      if (bio[0] && profile.biography) bio[0].textContent = profile.biography;
+      if (bio[1] && profile.professional_title) bio[1].textContent = profile.professional_title;
+      if (image && profile.personal_photo_path) image.src = publicImage(profile.personal_photo_path);
+      const tags = document.querySelector(".about-tags");
+      if (tags && profile.professional_data?.zonas) {
+        tags.replaceChildren();
+        [...profile.professional_data.zonas, ...(profile.professional_data.especialidades || [])].forEach(value => {
+          const tag = document.createElement("span");
+          tag.textContent = value;
+          tags.append(tag);
+        });
+      }
+    }
+    if (!spaces) return;
+    const anchors = document.querySelector(".anchor-grid");
+    const list = document.querySelector(".property-list");
+    if (!anchors || !list) return;
+    anchors.replaceChildren();
+    list.replaceChildren();
+    spaces.forEach(space => {
+      const href = space.public_url || "#contacto";
+      const imageUrl = publicImage(space.cover_path);
+      if (space.display_section === "principal") {
+        const card = document.createElement("div");
+        card.className = "anchor-card";
+        const img = document.createElement("img");
+        img.src = imageUrl;
+        img.alt = space.title;
+        const content = document.createElement("div");
+        content.className = "anchor-content";
+        const title = document.createElement("h3");
+        title.textContent = space.title;
+        const location = document.createElement("p");
+        location.className = "property-location";
+        location.textContent = space.location || "";
+        const summary = document.createElement("p");
+        summary.className = "anchor-location";
+        summary.textContent = space.summary || "";
+        const price = document.createElement("p");
+        price.className = "anchor-price";
+        price.textContent = space.price_label || "";
+        const description = document.createElement("p");
+        description.textContent = space.description || "";
+        const buttons = document.createElement("div");
+        buttons.className = "anchor-buttons";
+        const view = document.createElement("a");
+        view.className = "btn btn-outline";
+        view.href = href;
+        view.target = "_blank";
+        view.rel = "noopener";
+        view.textContent = "Ver propiedad";
+        const contact = document.createElement("a");
+        contact.className = "btn btn-gold";
+        contact.href = "https://wa.me/523221340289";
+        contact.target = "_blank";
+        contact.rel = "noopener";
+        contact.textContent = "Concertar visita";
+        buttons.append(view, contact);
+        content.append(title, location, summary, price, description, buttons);
+        card.append(img, content);
+        anchors.append(card);
+      } else {
+        const item = document.createElement("div");
+        item.className = "property-item";
+        const img = document.createElement("img");
+        img.src = imageUrl;
+        img.alt = space.title;
+        const info = document.createElement("div");
+        info.className = "property-info";
+        const title = document.createElement("h3");
+        title.textContent = space.title;
+        const location = document.createElement("p");
+        location.className = "property-location";
+        location.textContent = space.location || "";
+        const summary = document.createElement("p");
+        summary.className = "property-meta";
+        summary.textContent = space.summary || space.category || "";
+        const view = document.createElement("a");
+        view.className = "btn btn-outline";
+        view.href = href;
+        view.target = "_blank";
+        view.rel = "noopener";
+        view.textContent = "Ver propiedad";
+        info.append(title, location, summary, view);
+        const price = document.createElement("div");
+        price.className = "property-price";
+        price.textContent = space.price_label || "";
+        item.append(img, info, price);
+        list.append(item);
+      }
+    });
+  }
+
+  async function showSession(session) {
+    currentSession = session || null;
+    const user = currentSession?.user;
+    const allowed = user && user.email?.toLowerCase() === OWNER_EMAIL;
+    const unlocked = window.rmPrivateMenuUnlocked === true;
+    loginPanel.hidden = !unlocked || !!allowed;
+    dashboard.hidden = !unlocked || !allowed;
+    if (!allowed) {
+      if (user) {
+        await client.auth.signOut();
+        currentSession = null;
+        message(loginStatus, "Esta cuenta no tiene permiso para administrar el perfil.");
+      }
+      return;
+    }
+    if (!unlocked) return;
+    $("rm-admin-account").textContent = user.email;
+    try {
+      await Promise.all([loadProfile(), loadSpaces()]);
+    } catch (error) {
+      message($("rm-profile-status"), error.message || "No se pudo cargar la administración.");
+    }
+  }
+
+  loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const email = $("rm-admin-email").value.trim().toLowerCase();
+    const password = $("rm-admin-password").value;
+    message(loginStatus, "Conectando…");
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) message(loginStatus, error.message);
+    else await showSession(data.session);
+  });
+
+  $("rm-admin-signup").addEventListener("click", async () => {
+    const email = $("rm-admin-email").value.trim().toLowerCase();
+    const password = $("rm-admin-password").value;
+    if (email !== OWNER_EMAIL) {
+      message(loginStatus, "Usa el correo administrador autorizado.");
+      return;
+    }
+    if (password.length < 10) {
+      message(loginStatus, "Crea una contraseña de al menos 10 caracteres.");
+      return;
+    }
+    message(loginStatus, "Creando acceso…");
+    const { data, error } = await client.auth.signUp({ email, password });
+    if (error) message(loginStatus, error.message);
+    else if (data.session) await showSession(data.session);
+    else message(loginStatus, "Cuenta creada. Revisa tu correo para confirmar el acceso y después inicia sesión.");
+  });
+
+  $("rm-admin-signout").addEventListener("click", async () => {
+    await client.auth.signOut();
+    await showSession(null);
+  });
+  profileForm.addEventListener("submit", saveProfile);
+  spaceForm.addEventListener("submit", saveSpace);
+  $("rm-space-new").addEventListener("click", resetSpaceForm);
+  $("rm-space-cancel").addEventListener("click", resetSpaceForm);
+
+  client.auth.onAuthStateChange((_event, session) => {
+    showSession(session).catch(error => message(loginStatus, error.message));
+  });
+  window.addEventListener("rm-private-state", () => {
+    showSession(currentSession).catch(error => message(loginStatus, error.message));
+  });
+  client.auth.getSession().then(({ data }) => showSession(data.session));
+  renderPublicContent().catch(error => console.warn("No se pudo cargar contenido administrable:", error));
+})();
