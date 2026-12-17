@@ -360,11 +360,7 @@
       return;
     }
     message(loginStatus, "Creando acceso…");
-    const { data, error } = await client.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: window.location.origin + window.location.pathname }
-    });
+    const { data, error } = await client.auth.signUp({ email, password });
     if (error) message(loginStatus, error.message);
     else if (data.session) await showSession(data.session);
     else message(loginStatus, "Cuenta creada. Revisa tu correo para confirmar el acceso y después inicia sesión.");
