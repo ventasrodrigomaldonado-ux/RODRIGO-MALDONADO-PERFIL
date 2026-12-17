@@ -59,6 +59,8 @@
     $("rm-profile-email").value = data.email || "";
     $("rm-profile-facebook").value = data.social_links?.facebook || "";
     $("rm-profile-instagram").value = data.social_links?.instagram || "";
+    $("rm-profile-zones").value = (data.professional_data?.zonas || []).join(", ");
+    $("rm-profile-specialties").value = (data.professional_data?.especialidades || []).join(", ");
     $("rm-profile-photo").value = data.personal_photo_path || "";
     $("rm-profile-professional-photo").value = data.professional_photo_path || "";
   }
@@ -87,6 +89,10 @@
         social_links: {
           facebook: $("rm-profile-facebook").value.trim(),
           instagram: $("rm-profile-instagram").value.trim()
+        },
+        professional_data: {
+          zonas: $("rm-profile-zones").value.split(",").map(value => value.trim()).filter(Boolean),
+          especialidades: $("rm-profile-specialties").value.split(",").map(value => value.trim()).filter(Boolean)
         }
       };
       const { error } = await client.from("rm_profile_settings").upsert(record, { onConflict: "id" });
