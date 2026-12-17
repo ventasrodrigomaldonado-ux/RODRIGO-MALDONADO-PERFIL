@@ -1,0 +1,9 @@
+{
+  "appId": "mx.rodrigomaldonado.perfil",
+  "appName": "Rodrigo Maldonado",
+  "webDir": "www",
+  "backgroundColor": "#0a0a0a",
+  "android": {
+    "allowMixedContent": false
+  }
+}
