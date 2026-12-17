@@ -1,8 +1,7 @@
 /* Menú personal privado: estilos aislados para no alterar el diseño existente. */
 #rm-private-trigger {
-  position: fixed;
-  right: 22px;
-  bottom: 22px;
+  display: block;
+  margin: 18px auto 22px;
   z-index: 10010;
   width: 52px;
   height: 52px;
@@ -106,7 +105,6 @@
   color: #e4ca79 !important;
 }
 @media (max-width: 520px) {
-  #rm-private-trigger { right: 16px; bottom: 16px; }
   #rm-private-layer { padding: 12px; }
   #rm-private-panel { width: 100%; }
 }
