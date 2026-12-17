@@ -1,0 +1,95 @@
+name: APK Android firmada - Perfil Rodrigo Maldonado
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar perfil
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Preparar archivos web del perfil
+        run: |
+          mkdir -p www
+          cp -a index.html manifest.webmanifest css images js music www/
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Crear proyecto Android
+        run: npx cap add android
+
+      - name: Sincronizar perfil con Android
+        run: npx cap sync android
+
+      - name: Configurar firma privada
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/perfil-release.jks"
+          cp "$RUNNER_TEMP/perfil-release.jks" android/app/perfil-release.jks
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          if not p.exists():
+              raise SystemExit("No se encontró android/app/build.gradle; revisar plantilla Android.")
+          s = p.read_text()
+          if "signingConfigs" in s and "perfil-release.jks" in s:
+              raise SystemExit("La configuración de firma ya existe; no se duplicó.")
+          s += """
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("perfil-release.jks")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          """
+          p.write_text(s)
+          PY
+
+      - name: Generar APK de lanzamiento firmada
+        run: cd android && ./gradlew assembleRelease
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rodrigo-Maldonado-Perfil-APK-Firmada
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
