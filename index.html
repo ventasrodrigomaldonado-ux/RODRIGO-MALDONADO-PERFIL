@@ -751,8 +751,14 @@ Visitar catálogo
   <section id="rm-private-panel" role="dialog" aria-modal="true" aria-labelledby="rm-private-title">
     <button id="rm-private-close" type="button" aria-label="Cerrar menú">×</button>
     <h2 id="rm-private-title">Área personal</h2>
-    <p>Acceso del propietario. El CRM solicitará tu autenticación antes de mostrar información privada.</p>
-    <a id="rm-private-crm" class="rm-private-action" href="https://crmarketinmobiliario-del.github.io/CRM-MARKETINMOBILIARIO/crm.html">Entrar al CRM inmobiliario</a>
+    <p>Este espacio es personal y se protege con tu PIN. El acceso al CRM conserva su usuario y contraseña de Supabase.</p>
+    <form id="rm-private-pin-form">
+      <label id="rm-private-pin-label" for="rm-private-pin">Crea tu PIN personal de 6 dígitos</label>
+      <input id="rm-private-pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+      <button id="rm-private-pin-submit" class="rm-private-action" type="submit">Guardar PIN</button>
+    </form>
+    <a id="rm-private-crm" class="rm-private-action" href="https://crmarketinmobiliario-del.github.io/CRM-MARKETINMOBILIARIO/crm.html" hidden>Entrar al CRM inmobiliario</a>
+    <button id="rm-private-lock" class="rm-private-action secondary" type="button" hidden>Bloquear menú</button>
     <p id="rm-private-status" role="status" aria-live="polite"></p>
   </section>
 </div>
