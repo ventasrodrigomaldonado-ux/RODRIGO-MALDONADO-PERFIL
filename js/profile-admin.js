@@ -18,6 +18,7 @@
   const spaceForm = $("rm-admin-space-form");
   const spaceStatus = $("rm-admin-space-status");
   let editingId = null;
+  let currentSession = null;
 
   if (!loginPanel || !dashboard) return;
 
@@ -314,17 +315,21 @@
   }
 
   async function showSession(session) {
-    const user = session?.user;
+    currentSession = session || null;
+    const user = currentSession?.user;
     const allowed = user && user.email?.toLowerCase() === OWNER_EMAIL;
-    loginPanel.hidden = !!allowed;
-    dashboard.hidden = !allowed;
+    const unlocked = window.rmPrivateMenuUnlocked === true;
+    loginPanel.hidden = !unlocked || !!allowed;
+    dashboard.hidden = !unlocked || !allowed;
     if (!allowed) {
       if (user) {
         await client.auth.signOut();
+        currentSession = null;
         message(loginStatus, "Esta cuenta no tiene permiso para administrar el perfil.");
       }
       return;
     }
+    if (!unlocked) return;
     $("rm-admin-account").textContent = user.email;
     try {
       await Promise.all([loadProfile(), loadSpaces()]);
@@ -376,6 +381,9 @@
 
   client.auth.onAuthStateChange((_event, session) => {
     showSession(session).catch(error => message(loginStatus, error.message));
+  });
+  window.addEventListener("rm-private-state", () => {
+    showSession(currentSession).catch(error => message(loginStatus, error.message));
   });
   client.auth.getSession().then(({ data }) => showSession(data.session));
   renderPublicContent().catch(error => console.warn("No se pudo cargar contenido administrable:", error));
