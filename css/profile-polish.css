@@ -115,8 +115,8 @@
 .footer-menu {
   display: grid;
   justify-items: center;
-  gap: 13px;
-  min-width: 145px;
+  gap: 0;
+  min-width: 82px;
 }
 
 #rm-private-trigger {
