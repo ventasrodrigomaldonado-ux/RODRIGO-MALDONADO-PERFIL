@@ -1,4 +1,4 @@
-const CACHE_NAME = "rodrigo-maldonado-profile-v9";
+const CACHE_NAME = "rodrigo-maldonado-profile-v10";
 
 const ARCHIVOS = [
   "./",
