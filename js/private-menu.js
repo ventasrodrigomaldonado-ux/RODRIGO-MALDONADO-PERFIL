@@ -1,4 +1,4 @@
-/* Acceso local por PIN al menú personal. Los datos del CRM siguen protegidos por Supabase Auth + RLS. */
+/* Acceso local por PIN al menú personal. El CRM conserva Supabase Auth + RLS. */
 (() => {
   "use strict";
   const trigger = document.getElementById("rm-private-trigger");
@@ -6,13 +6,15 @@
   const close = document.getElementById("rm-private-close");
   const form = document.getElementById("rm-private-pin-form");
   const input = document.getElementById("rm-private-pin");
+  const confirmInput = document.getElementById("rm-private-confirm");
+  const confirmLabel = document.getElementById("rm-private-confirm-label");
   const label = document.getElementById("rm-private-pin-label");
   const submit = document.getElementById("rm-private-pin-submit");
   const crm = document.getElementById("rm-private-crm");
   const lock = document.getElementById("rm-private-lock");
   const status = document.getElementById("rm-private-status");
   const STORAGE_KEY = "rm_private_pin_v1";
-  if (!trigger || !layer || !close || !form || !input || !crm || !lock) return;
+  if (!trigger || !layer || !close || !form || !input || !confirmInput || !confirmLabel || !crm || !lock) return;
 
   let unlocked = false;
   let stored = null;
@@ -37,10 +39,15 @@
     crm.hidden = true;
     lock.hidden = true;
     form.hidden = false;
-    label.textContent = stored ? "Ingresa tu PIN personal de 6 dígitos" : "Crea tu PIN personal de 6 dígitos";
+    const creating = !stored;
+    label.textContent = creating ? "Crea tu PIN personal de 6 dígitos" : "Ingresa tu PIN personal de 6 dígitos";
+    confirmLabel.hidden = !creating;
+    confirmInput.hidden = !creating;
+    confirmInput.required = creating;
     input.value = "";
-    input.autocomplete = stored ? "current-password" : "new-password";
-    submit.textContent = stored ? "Desbloquear menú" : "Guardar PIN";
+    confirmInput.value = "";
+    input.autocomplete = creating ? "new-password" : "current-password";
+    submit.textContent = creating ? "Guardar PIN" : "Desbloquear menú";
     status.textContent = "";
   }
 
@@ -55,13 +62,12 @@
   function openPanel() {
     layer.hidden = false;
     trigger.setAttribute("aria-expanded", "true");
-    if (unlocked) renderUnlocked();
-    else renderLocked();
-    if (!unlocked) input.focus();
-    else close.focus();
+    renderLocked();
+    input.focus();
   }
 
   function closePanel() {
+    renderLocked();
     layer.hidden = true;
     trigger.setAttribute("aria-expanded", "false");
     trigger.focus();
@@ -84,6 +90,12 @@
       status.textContent = "El PIN debe contener exactamente 6 números.";
       return;
     }
+    if (!stored && confirmInput.value.trim() !== pin) {
+      status.textContent = "Los PIN no coinciden. Escríbelos nuevamente.";
+      confirmInput.value = "";
+      confirmInput.focus();
+      return;
+    }
     submit.disabled = true;
     try {
       if (!crypto.subtle) throw new Error("Este navegador no permite proteger el PIN. Abre el perfil mediante HTTPS.");
@@ -91,8 +103,9 @@
         const saltBytes = crypto.getRandomValues(new Uint8Array(16));
         const salt = bytesToHex(saltBytes);
         const hash = await derivePin(pin, salt);
-        stored = { salt, hash };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+        const record = { salt, hash };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+        stored = record;
         renderUnlocked();
       } else {
         const hash = await derivePin(pin, stored.salt);
@@ -113,7 +126,7 @@
 
   try {
     stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (!stored || typeof stored.salt !== "string" || typeof stored.hash !== "string") stored = null;
+    if (!stored || typeof stored.salt !== "string" || !/^[a-f0-9]{32}$/.test(stored.salt) || typeof stored.hash !== "string" || !/^[a-f0-9]{64}$/.test(stored.hash)) stored = null;
   } catch {
     stored = null;
   }
