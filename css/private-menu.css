@@ -110,3 +110,16 @@
   #rm-private-layer { padding: 12px; }
   #rm-private-panel { width: 100%; }
 }
+
+#rm-private-panel input[type="password"] {
+  box-sizing: border-box;
+  letter-spacing: .32em;
+  text-align: center;
+}
+#rm-private-panel .rm-private-action:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+#rm-private-panel [hidden] {
+  display: none !important;
+}
