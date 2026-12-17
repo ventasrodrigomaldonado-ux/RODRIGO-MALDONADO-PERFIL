@@ -380,4 +380,45 @@
   });
   client.auth.getSession().then(({ data }) => showSession(data.session));
   renderPublicContent().catch(error => console.warn("No se pudo cargar contenido administrable:", error));
+
+  // Sincronización en vivo: cualquier cambio en PC o Android se refleja en las demás sesiones.
+  const liveSync = client
+    .channel("rm-profile-live-sync")
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "rm_profile_settings"
+    }, async () => {
+      try {
+        await renderPublicContent();
+        if (currentSession?.user?.email?.toLowerCase() === OWNER_EMAIL && window.rmPrivateMenuUnlocked === true) {
+          await loadProfile();
+        }
+      } catch (error) {
+        console.warn("No se pudo sincronizar el perfil en vivo:", error);
+      }
+    })
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "rm_spaces"
+    }, async () => {
+      try {
+        await renderPublicContent();
+        if (currentSession?.user?.email?.toLowerCase() === OWNER_EMAIL && window.rmPrivateMenuUnlocked === true) {
+          await loadSpaces();
+        }
+      } catch (error) {
+        console.warn("No se pudieron sincronizar los espacios en vivo:", error);
+      }
+    })
+    .subscribe(status => {
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        console.warn("Sincronización en vivo desconectada:", status);
+      }
+    });
+
+  window.addEventListener("pagehide", () => {
+    client.removeChannel(liveSync);
+  }, { once: true });
 })();
