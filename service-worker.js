@@ -8,6 +8,8 @@ const ARCHIVOS = [
   "./css/style.css",
   "./css/private-menu.css",
   "./js/private-menu.js",
+  "./js/profile-admin.js",
+  "./js/supabase-config.js",
   "./js/app.js",
 
   "./images/icon-192.png",
