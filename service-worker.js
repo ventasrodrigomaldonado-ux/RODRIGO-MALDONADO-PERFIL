@@ -1,4 +1,4 @@
-const CACHE_NAME = "rodrigo-maldonado-profile-v1";
+const CACHE_NAME = "rodrigo-maldonado-profile-v2";
 
 const ARCHIVOS = [
   "./",
@@ -6,6 +6,9 @@ const ARCHIVOS = [
   "./manifest.webmanifest",
 
   "./css/style.css",
+  "./css/private-menu.css",
+  "./js/profile-supabase-config.js",
+  "./js/private-menu.js",
   "./js/app.js",
 
   "./images/icon-192.png",
