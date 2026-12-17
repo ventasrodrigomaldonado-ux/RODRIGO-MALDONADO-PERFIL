@@ -1,4 +1,4 @@
-const CACHE_NAME = "rodrigo-maldonado-profile-v10";
+const CACHE_NAME = "rodrigo-maldonado-profile-v11";
 
 const ARCHIVOS = [
   "./",
@@ -17,7 +17,6 @@ const ARCHIVOS = [
   "./images/icon-512.png",
 
   "./images/rodrigo-banner.jpg",
-  "./images/rodrigo-hero.jpg",
   "./images/logo-rodrigo.png",
 
   "./images/propiedad-ancla-1.jpg",
@@ -35,7 +34,7 @@ const ARCHIVOS = [
   "./images/propiedad-lista-8.jpg",
   "./images/propiedad-lista-9.jpg",
 
-  "./music/ambient.mp3"
+  "./music/music.mp3"
 ];
 
 self.addEventListener("install", event => {
