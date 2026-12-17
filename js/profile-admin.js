@@ -347,35 +347,20 @@
   loginForm.addEventListener("submit", async event => {
     event.preventDefault();
     const email = $("rm-admin-email").value.trim().toLowerCase();
-    const password = $("rm-admin-password").value;
-    message(loginStatus, "Conectando…");
-    const { data, error } = await client.auth.signInWithPassword({ email, password });
-    if (error) message(loginStatus, error.message);
-    else await showSession(data.session);
-  });
-
-  $("rm-admin-signup").addEventListener("click", async () => {
-    const email = $("rm-admin-email").value.trim().toLowerCase();
-    const password = $("rm-admin-password").value;
     if (email !== OWNER_EMAIL) {
       message(loginStatus, "Usa el correo administrador autorizado.");
       return;
     }
-    if (password.length < 10) {
-      message(loginStatus, "Crea una contraseña de al menos 10 caracteres.");
-      return;
-    }
-    message(loginStatus, "Creando acceso…");
-    const { data, error } = await client.auth.signUp({
+    message(loginStatus, "Enviando enlace seguro…");
+    const { error } = await client.auth.signInWithOtp({
       email,
-      password,
       options: {
+        shouldCreateUser: false,
         emailRedirectTo: "https://ventasrodrigomaldonado-ux.github.io/RODRIGO-MALDONADO-PERFIL/"
       }
     });
     if (error) message(loginStatus, error.message);
-    else if (data.session) await showSession(data.session);
-    else message(loginStatus, "Cuenta creada. Revisa tu correo para confirmar el acceso y después inicia sesión.");
+    else message(loginStatus, "Listo. Revisa tu correo y abre el enlace para autorizar la administración. No necesitas contraseña.");
   });
 
   $("rm-admin-signout").addEventListener("click", async () => {
