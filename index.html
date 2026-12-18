@@ -710,16 +710,13 @@ $3.6 MDP
   <div class="section-header">
     <span>Atención personalizada</span>
     <h2>Hablemos de tu próxima inversión</h2>
-    <p class="lead-intro">No quiero ofrecerte opciones al azar. Cuéntame con tus propias palabras qué buscas, qué necesitas y qué proyecto tienes en mente. Mientras más detalles compartas, mejor podré orientarte.</p>
   </div>
   <form id="rm-lead-form" class="lead-form">
     <div class="lead-step active">
-      <span class="lead-kicker">Tu proyecto</span>
-      <h3>Quiero conocer lo que realmente estás buscando.</h3>
-      <label class="lead-label">Describe tu interés con el mayor detalle posible.
-        <textarea name="interest_details" rows="10" required minlength="100" maxlength="5000" placeholder="Por ejemplo: Busco una propiedad para invertir o vivir. Me interesa cierta zona o ciudad, necesito determinadas características, mi presupuesto aproximado es..., podría comprar de contado o mediante crédito..., y mi intención es realizar la compra en..."></textarea>
+      <h3>¿Qué es lo que estás buscando?</h3>
+      <label class="lead-label">Cuéntanos un poco sobre lo que buscas.
+        <textarea name="interest_details" rows="10" required minlength="100" maxlength="5000" aria-label="¿Qué es lo que estás buscando?"></textarea>
       </label>
-      <p class="lead-writing-hint">Puedes escribir libremente: tipo de propiedad, ubicación, características, presupuesto, forma de pago, crédito, tiempos y cualquier condición importante. No hay respuestas predeterminadas.</p>
       <label class="lead-label">Nombre completo
         <input name="full_name" required minlength="3" maxlength="120" autocomplete="name" placeholder="Escribe tu nombre completo">
       </label>
@@ -737,7 +734,7 @@ $3.6 MDP
       <button type="submit" id="rm-lead-submit" class="btn btn-gold">Enviar mi solicitud</button>
     </div>
     <p id="rm-lead-status" class="lead-status" role="status" aria-live="polite"></p>
-    <p class="lead-privacy-note">La solicitud requiere una descripción propia de al menos 100 caracteres. Tus datos no se publican ni se muestran a otros visitantes.</p>
+    <p class="lead-privacy-note">Tus datos no se publican ni se muestran a otros visitantes.</p>
   </form>
 </section>
 
