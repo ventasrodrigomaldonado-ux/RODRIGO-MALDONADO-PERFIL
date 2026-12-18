@@ -2,6 +2,9 @@ name: APK Android firmada - Perfil Rodrigo Maldonado
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
