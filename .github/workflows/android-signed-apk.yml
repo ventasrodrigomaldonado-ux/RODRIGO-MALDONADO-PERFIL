@@ -93,6 +93,10 @@ jobs:
           grep -n -A8 -B2 'signingConfigs\|signingConfig signingConfigs.release\|storeFile' android/app/build.gradle
           
       - name: Generar APK de lanzamiento firmada
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: cd android && ./gradlew --no-daemon assembleRelease
 
       - name: Verificar firma de la APK
