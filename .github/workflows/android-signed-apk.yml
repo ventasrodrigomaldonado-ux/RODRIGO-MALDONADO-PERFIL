@@ -59,46 +59,28 @@ jobs:
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/perfil-release.jks"
           cp "$RUNNER_TEMP/perfil-release.jks" android/app/perfil-release.jks
           keytool -list -keystore android/app/perfil-release.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
+          cat >> android/app/build.gradle <<'GRADLE'
 
-          p = Path("android/app/build.gradle")
-          if not p.exists():
-              raise SystemExit("No se encontró android/app/build.gradle.")
-          s = p.read_text()
-
-          if "signingConfigs.release" in s:
-              raise SystemExit("La firma release ya está configurada; se detuvo para evitar duplicados.")
-
-          build_types = re.search(r"(?m)^(\s*)buildTypes\s*\{", s)
-          if not build_types:
-              raise SystemExit("No se encontró buildTypes en android/app/build.gradle.")
-
-          indent = build_types.group(1)
-          signing = (
-              indent + "signingConfigs {\n" +
-              indent + "    release {\n" +
-              indent + '        storeFile file("perfil-release.jks")\n' +
-              indent + '        storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")\n' +
-              indent + '        keyAlias System.getenv("ANDROID_KEY_ALIAS")\n' +
-              indent + '        keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n' +
-              indent + "    }\n" +
-              indent + "}\n"
-          )
-          s = s[:build_types.start()] + signing + s[build_types.start():]
-
-          build_types = re.search(r"(?m)^\s*buildTypes\s*\{", s)
-          release = re.search(r"(?m)^(\s*)release\s*\{", s[build_types.end():])
-          if not release:
-              raise SystemExit("No se encontró el bloque release dentro de buildTypes.")
-          pos = build_types.end() + release.end()
-          release_indent = release.group(1)
-          s = s[:pos] + "\n" + release_indent + "    signingConfig signingConfigs.release" + s[pos:]
-          p.write_text(s)
-          print("Firma release insertada dentro del bloque android/buildTypes/release.")
-          PY
-
+          // Firma release del perfil principal: ruta absoluta dentro del módulo app.
+          android {
+              signingConfigs {
+                  release {
+                      storeFile = new File(projectDir, "perfil-release.jks")
+                      storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          GRADLE
+          test -s android/app/perfil-release.jks
+          grep -n -A8 -B2 'signingConfigs\|signingConfig signingConfigs.release\|storeFile' android/app/build.gradle
+          
       - name: Generar APK de lanzamiento firmada
         run: cd android && ./gradlew --no-daemon assembleRelease
 
