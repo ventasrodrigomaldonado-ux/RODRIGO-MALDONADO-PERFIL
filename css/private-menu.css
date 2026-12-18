@@ -230,3 +230,14 @@
   #rm-private-panel { width: 100%; max-height: 94vh; padding: 20px; }
   .rm-admin-space-row { align-items: flex-start; flex-direction: column; }
 }
+
+
+.rm-admin-leads{margin-top:38px;padding-top:28px;border-top:1px solid rgba(212,175,55,.2)}
+.rm-lead-admin-card{padding:20px;margin:14px 0;border:1px solid rgba(212,175,55,.22);border-radius:14px;background:rgba(255,255,255,.035);color:#eee}
+.rm-lead-admin-heading{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rm-lead-admin-heading strong{color:#d4af37;font-size:16px}
+.rm-lead-admin-card p{margin:10px 0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.rm-lead-admin-heading small{color:#aaa}
+.rm-lead-admin-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.rm-lead-admin-actions select{min-width:160px;padding:10px;border-radius:8px;background:#171717;color:#fff;border:1px solid rgba(212,175,55,.4)}
+.rm-lead-admin-actions a{display:inline-flex;text-decoration:none;align-items:center;justify-content:center}
