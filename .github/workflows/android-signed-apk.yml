@@ -64,11 +64,11 @@ jobs:
           keytool -list -keystore android/app/perfil-release.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
           cat >> android/app/build.gradle <<'GRADLE'
 
-          // Aplicar la firma después de que Android Gradle Plugin termine de configurar el módulo.
-          afterEvaluate {
-              def releaseSigning = android.signingConfigs.findByName("release")
+          // Configurar la firma en el punto oficial del ciclo de vida de Android Gradle Plugin.
+          androidComponents.finalizeDsl { dsl ->
+              def releaseSigning = dsl.signingConfigs.findByName("release")
               if (releaseSigning == null) {
-                  releaseSigning = android.signingConfigs.create("release")
+                  releaseSigning = dsl.signingConfigs.create("release")
               }
 
               def keystore = new File(projectDir, "perfil-release.jks")
@@ -80,17 +80,15 @@ jobs:
               releaseSigning.storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
               releaseSigning.keyAlias = System.getenv("ANDROID_KEY_ALIAS")
               releaseSigning.keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
-              android.buildTypes.getByName("release").signingConfig = releaseSigning
+              dsl.buildTypes.getByName("release").signingConfig = releaseSigning
 
               println("AUDITORIA FIRMA - archivo: " + releaseSigning.storeFile)
               println("AUDITORIA FIRMA - existe: " + releaseSigning.storeFile.isFile())
-              println("AUDITORIA FIRMA - alias: " + releaseSigning.keyAlias)
-              if (releaseSigning.storeFile == null || !releaseSigning.storeFile.isFile()) {
-                  throw new GradleException("La firma release no recibió un archivo keystore válido.")
-              }
+              println("AUDITORIA FIRMA - alias configurado: " + (releaseSigning.keyAlias != null))
           }
           GRADLE
           test -s android/app/perfil-release.jks
+                    test -s android/app/perfil-release.jks
                     test -s android/app/perfil-release.jks
           grep -n -A8 -B2 'signingConfigs\|signingConfig signingConfigs.release\|storeFile' android/app/build.gradle
           
