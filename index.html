@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/lead-funnel.css">
 <link rel="stylesheet" href="css/private-menu.css">
 <link rel="stylesheet" href="css/profile-polish.css">
 
@@ -703,6 +704,105 @@ $3.6 MDP
 
 </section>
 
+
+<!-- EMBUDO DE PROSPECTOS -->
+<section class="section lead-section" id="solicitar">
+  <div class="section-header">
+    <span>Atención personalizada</span>
+    <h2>Cuéntame qué estás buscando</h2>
+    <p class="lead-intro">Responde estas preguntas y prepararé opciones inmobiliarias de acuerdo con tus necesidades y presupuesto.</p>
+  </div>
+  <form id="rm-lead-form" class="lead-form">
+    <div class="lead-progress"><span id="rm-lead-progress"></span></div>
+    <div class="lead-step active" data-step="1">
+      <span class="lead-kicker">01 · Tu objetivo</span>
+      <h3>¿Qué te interesa encontrar?</h3>
+      <div class="lead-options">
+        <label><input type="radio" name="property_type" value="Casa"><span>Casa</span></label>
+        <label><input type="radio" name="property_type" value="Departamento"><span>Departamento</span></label>
+        <label><input type="radio" name="property_type" value="Terreno"><span>Terreno</span></label>
+        <label><input type="radio" name="property_type" value="Local comercial"><span>Local comercial</span></label>
+        <label><input type="radio" name="property_type" value="Desarrollo / preventa"><span>Desarrollo o preventa</span></label>
+        <label><input type="radio" name="property_type" value="Otro"><span>Otro</span></label>
+      </div>
+      <label class="lead-label">¿Cuál es tu objetivo?
+        <select name="purchase_goal">
+          <option value="">Selecciona una opción</option>
+          <option>Vivir</option><option>Invertir y generar plusvalía</option><option>Rentar y obtener rendimiento</option><option>Negocio / uso comercial</option><option>Construir</option><option>Otro</option>
+        </select>
+      </label>
+      <label class="lead-label">¿Qué características o necesidades son importantes para ti?
+        <textarea name="needs" rows="3" placeholder="Ej. recámaras, baños, metros, amenidades, uso de suelo, cercanía a playa..."></textarea>
+      </label>
+    </div>
+    <div class="lead-step" data-step="2">
+      <span class="lead-kicker">02 · Ubicación</span>
+      <h3>¿En dónde te gustaría comprar?</h3>
+      <label class="lead-label">Zona o ciudad de interés
+        <input name="preferred_zone" required maxlength="180" placeholder="Ej. Puerto Vallarta, Nuevo Nayarit, Tepic...">
+      </label>
+      <label class="lead-label">¿Tienes alguna colonia o zona específica?
+        <input name="specific_zone" maxlength="180" placeholder="Opcional">
+      </label>
+      <label class="lead-label">¿Para cuándo te gustaría realizar la compra?
+        <select name="purchase_timeline">
+          <option value="">Selecciona una opción</option>
+          <option>Lo antes posible</option><option>En 1 a 3 meses</option><option>En 3 a 6 meses</option><option>En 6 a 12 meses</option><option>Solo estoy explorando</option>
+        </select>
+      </label>
+    </div>
+    <div class="lead-step" data-step="3">
+      <span class="lead-kicker">03 · Presupuesto y forma de pago</span>
+      <h3>¿Qué inversión tienes contemplada?</h3>
+      <div class="lead-two-cols">
+        <label class="lead-label">Presupuesto mínimo (MXN)
+          <input name="budget_min" type="number" min="0" step="1000" placeholder="Opcional">
+        </label>
+        <label class="lead-label">Presupuesto máximo (MXN)
+          <input name="budget_max" type="number" min="0" step="1000" placeholder="Ej. 3000000">
+        </label>
+      </div>
+      <label class="lead-label">¿Cómo planeas pagar?
+        <select name="payment_method" required>
+          <option value="">Selecciona una opción</option>
+          <option>Contado / recursos propios</option><option>Crédito hipotecario</option><option>Crédito Infonavit</option><option>Crédito Fovissste</option><option>Crédito bancario</option><option>Mixto (crédito + recursos propios)</option><option>Aportación / financiamiento del desarrollo</option><option>Aún no lo defino</option>
+        </select>
+      </label>
+      <div id="rm-credit-fields" class="lead-credit-fields" hidden>
+        <label class="lead-label">¿Qué tipo de crédito tienes?
+          <select name="credit_type"><option value="">Selecciona</option><option>Infonavit</option><option>Fovissste</option><option>Bancario</option><option>Hipotecario cofinanciado</option><option>Otro / por definir</option></select>
+        </label>
+        <label class="lead-label">¿En qué etapa está tu crédito?
+          <select name="credit_status"><option value="">Selecciona</option><option>Ya autorizado</option><option>Precalificado</option><option>En trámite</option><option>Necesito asesoría para tramitarlo</option></select>
+        </label>
+      </div>
+    </div>
+    <div class="lead-step" data-step="4">
+      <span class="lead-kicker">04 · Datos de contacto</span>
+      <h3>¿Cómo podemos comunicarnos contigo?</h3>
+      <label class="lead-label">Nombre completo<input name="full_name" required maxlength="120" autocomplete="name" placeholder="Tu nombre"></label>
+      <div class="lead-two-cols">
+        <label class="lead-label">Teléfono / WhatsApp<input name="phone" required type="tel" maxlength="25" autocomplete="tel" placeholder="10 dígitos o más"></label>
+        <label class="lead-label">Correo electrónico<input name="email" required type="email" maxlength="254" autocomplete="email" placeholder="tucorreo@ejemplo.com"></label>
+      </div>
+      <label class="lead-label">¿Cómo prefieres que te contactemos?
+        <select name="contact_preference"><option>WhatsApp</option><option>Llamada telefónica</option><option>Correo electrónico</option></select>
+      </label>
+      <label class="lead-label">¿Algo más que debamos saber?
+        <textarea name="additional_notes" rows="3" placeholder="Comparte cualquier detalle adicional (opcional)"></textarea>
+      </label>
+      <label class="lead-consent"><input type="checkbox" name="privacy_consent" required><span>Acepto que mis datos sean utilizados para dar seguimiento a mi solicitud inmobiliaria.</span></label>
+    </div>
+    <div class="lead-actions">
+      <button type="button" id="rm-lead-prev" class="btn btn-outline" hidden>Anterior</button>
+      <button type="button" id="rm-lead-next" class="btn btn-gold">Continuar</button>
+      <button type="submit" id="rm-lead-submit" class="btn btn-gold" hidden>Enviar solicitud</button>
+    </div>
+    <p id="rm-lead-status" class="lead-status" role="status" aria-live="polite"></p>
+    <p class="lead-privacy-note">Tu información se utiliza únicamente para atender esta solicitud. No se publica ni se muestra a otros visitantes.</p>
+  </form>
+</section>
+
 <!-- CONTACTO -->
 
 <section class="section final-section" id="contacto">
@@ -873,6 +973,7 @@ Visitar catálogo
 <script src="js/profile-admin.js"></script>
 <script src="js/private-menu.js"></script>
 <script src="js/app.js"></script>
+<script src="js/lead-funnel.js"></script>
 
 <script>
 if ("serviceWorker" in navigator) {
