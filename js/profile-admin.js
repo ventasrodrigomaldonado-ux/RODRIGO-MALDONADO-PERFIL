@@ -320,6 +320,77 @@
     });
   }
 
+
+  async function loadLeads() {
+    const target = $("rm-admin-leads-list");
+    const status = $("rm-leads-status");
+    if (!target) return;
+    message(status, "Cargando prospectos…");
+    const { data, error } = await client.from("rm_property_leads").select("*").order("created_at", { ascending: false }).limit(100);
+    if (error) throw error;
+    target.replaceChildren();
+    if (!data?.length) {
+      message(status, "Todavía no hay solicitudes recibidas.");
+      return;
+    }
+    message(status, data.length + " prospecto(s) recientes.");
+    data.forEach(lead => {
+      const card = document.createElement("article");
+      card.className = "rm-lead-admin-card";
+      const heading = document.createElement("div");
+      heading.className = "rm-lead-admin-heading";
+      const name = document.createElement("strong");
+      name.textContent = lead.full_name;
+      const date = document.createElement("small");
+      date.textContent = new Date(lead.created_at).toLocaleString("es-MX");
+      heading.append(name, date);
+      const detail = document.createElement("p");
+      detail.textContent = [lead.property_type, lead.purchase_goal, lead.preferred_zone].filter(Boolean).join(" · ");
+      const budget = document.createElement("p");
+      const money = value => value == null ? "" : Number(value).toLocaleString("es-MX", {style:"currency",currency:"MXN",maximumFractionDigits:0});
+      budget.textContent = "Presupuesto: " + (money(lead.budget_min) || "Sin mínimo") + " – " + (money(lead.budget_max) || "Sin máximo");
+      const payment = document.createElement("p");
+      payment.textContent = "Pago: " + (lead.payment_method || "No indicado") + (lead.credit_type ? " · " + lead.credit_type : "") + (lead.credit_status ? " · " + lead.credit_status : "");
+      const needs = document.createElement("p");
+      needs.textContent = "Necesidades: " + (lead.needs || "No indicó");
+      const contact = document.createElement("p");
+      contact.textContent = "Tel. " + lead.phone + " · " + lead.email + " · Prefiere: " + lead.contact_preference;
+      const notes = document.createElement("p");
+      notes.textContent = "Notas: " + (lead.additional_notes || "Sin notas");
+      const actions = document.createElement("div");
+      actions.className = "rm-lead-admin-actions";
+      const state = document.createElement("select");
+      ["nuevo","contactado","calificado","visita","negociacion","cerrado","descartado"].forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value.replace("_"," ");
+        state.append(option);
+      });
+      state.value = lead.lead_status || "nuevo";
+      state.addEventListener("change", async () => {
+        state.disabled = true;
+        const { error: updateError } = await client.from("rm_property_leads").update({lead_status:state.value}).eq("id",lead.id);
+        if (updateError) {
+          message(status, "No se pudo actualizar el estado: " + updateError.message);
+          state.value = lead.lead_status || "nuevo";
+        } else {
+          lead.lead_status = state.value;
+          message(status, "Estado actualizado.");
+        }
+        state.disabled = false;
+      });
+      const whatsapp = document.createElement("a");
+      whatsapp.className = "rm-private-action";
+      whatsapp.href = "https://wa.me/" + lead.phone.replace(/[^0-9]/g,"");
+      whatsapp.target = "_blank";
+      whatsapp.rel = "noopener";
+      whatsapp.textContent = "WhatsApp";
+      actions.append(state, whatsapp);
+      card.append(heading, detail, budget, payment, needs, contact, notes, actions);
+      target.append(card);
+    });
+  }
+
   async function showSession(session) {
     currentSession = session || null;
     const user = currentSession?.user;
@@ -338,7 +409,7 @@
     if (!unlocked) return;
     $("rm-admin-account").textContent = user.email;
     try {
-      await Promise.all([loadProfile(), loadSpaces()]);
+      await Promise.all([loadProfile(), loadSpaces(), loadLeads()]);
     } catch (error) {
       message($("rm-profile-status"), error.message || "No se pudo cargar la administración.");
     }
@@ -363,6 +434,7 @@
     else message(loginStatus, "Listo. Revisa tu correo y abre el enlace para autorizar la administración. No necesitas contraseña.");
   });
 
+  $("rm-leads-refresh")?.addEventListener("click", () => loadLeads().catch(error => message($("rm-leads-status"), error.message)));
   $("rm-admin-signout").addEventListener("click", async () => {
     await client.auth.signOut();
     await showSession(null);
@@ -410,6 +482,11 @@
         }
       } catch (error) {
         console.warn("No se pudieron sincronizar los espacios en vivo:", error);
+      }
+    })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "rm_property_leads" }, async () => {
+      if (currentSession?.user?.email?.toLowerCase() === OWNER_EMAIL && window.rmPrivateMenuUnlocked === true) {
+        try { await loadLeads(); } catch (error) { message($("rm-leads-status"), error.message); }
       }
     })
     .subscribe(status => {
