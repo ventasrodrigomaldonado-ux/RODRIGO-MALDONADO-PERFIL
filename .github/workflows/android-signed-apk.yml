@@ -82,12 +82,13 @@ jobs:
           if app is None:
               raise SystemExit("No se encontró el elemento application en AndroidManifest.xml")
           app.set(ns + "icon", "@mipmap/ic_launcher")
-          app.set(ns + "roundIcon", "@mipmap/ic_launcher")
+          app.set(ns + "roundIcon", "@mipmap/ic_launcher_round")
           tree.write(path, encoding="utf-8", xml_declaration=True)
           print("ICONO ANDROID:", app.get(ns + "icon"))
           print("ICONO REDONDO ANDROID:", app.get(ns + "roundIcon"))
           PY
-          grep -n 'android:icon\|android:roundIcon' "$MANIFEST"
+          grep -n '@mipmap/ic_launcher' "$MANIFEST"
+          test -f android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
           test -f android/app/src/main/res/mipmap-hdpi/ic_launcher.png
           test -f android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
 
