@@ -241,3 +241,39 @@
 .rm-lead-admin-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .rm-lead-admin-actions select{min-width:160px;padding:10px;border-radius:8px;background:#171717;color:#fff;border:1px solid rgba(212,175,55,.4)}
 .rm-lead-admin-actions a{display:inline-flex;text-decoration:none;align-items:center;justify-content:center}
+
+
+/* Acceso directo e independiente al CRM desde el pie del perfil. */
+.footer-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+#rm-private-trigger {
+  margin: 18px 0 22px;
+}
+#rm-crm-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  height: 52px;
+  padding: 0 18px;
+  border: 1px solid rgba(212,175,55,.72);
+  border-radius: 26px;
+  background: rgba(10,10,10,.92);
+  color: #d4af37;
+  font-family: Montserrat, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-decoration: none;
+  box-shadow: 0 8px 28px rgba(0,0,0,.35);
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+#rm-crm-trigger:hover {
+  background: #d4af37;
+  color: #111;
+  transform: translateY(-2px);
+}
