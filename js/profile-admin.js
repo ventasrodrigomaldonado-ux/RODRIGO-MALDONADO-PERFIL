@@ -19,6 +19,7 @@
   const spaceStatus = $("rm-admin-space-status");
   let editingId = null;
   let currentSession = null;
+  let recoveryMode = false;
 
   if (!loginPanel || !dashboard) return;
 
@@ -396,8 +397,9 @@
     const user = currentSession?.user;
     const allowed = user && user.email?.toLowerCase() === OWNER_EMAIL;
     const unlocked = window.rmPrivateMenuUnlocked === true;
-    loginPanel.hidden = !unlocked || !!allowed;
-    dashboard.hidden = !unlocked || !allowed;
+    loginPanel.hidden = !unlocked || !!allowed || recoveryMode;
+    dashboard.hidden = !unlocked || !allowed || recoveryMode;
+    $("rm-admin-new-password-form").hidden = !recoveryMode;
     if (!allowed) {
       if (user) {
         await client.auth.signOut();
@@ -444,7 +446,54 @@
   $("rm-space-new").addEventListener("click", resetSpaceForm);
   $("rm-space-cancel").addEventListener("click", resetSpaceForm);
 
-  client.auth.onAuthStateChange((_event, session) => {
+  $("rm-admin-password-reset").addEventListener("click", async () => {
+    const email = $("rm-admin-email").value.trim().toLowerCase();
+    if (email !== OWNER_EMAIL) {
+      message(loginStatus, "Usa el correo administrador autorizado.");
+      return;
+    }
+    message(loginStatus, "Enviando enlace para crear o recuperar tu contraseña…");
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: "https://ventasrodrigomaldonado-ux.github.io/RODRIGO-MALDONADO-PERFIL/"
+    });
+    if (error) message(loginStatus, "No se pudo enviar el enlace. " + error.message);
+    else message(loginStatus, "Te enviamos un enlace seguro. Abre tu correo para crear una contraseña nueva.");
+  });
+
+  $("rm-admin-new-password-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const password = $("rm-admin-new-password").value;
+    const confirmation = $("rm-admin-confirm-password").value;
+    if (password.length < 8) {
+      message(loginStatus, "La contraseña debe tener al menos 8 caracteres.");
+      return;
+    }
+    if (password !== confirmation) {
+      message(loginStatus, "Las contraseñas no coinciden.");
+      return;
+    }
+    const { error } = await client.auth.updateUser({ password });
+    if (error) {
+      message(loginStatus, "No se pudo guardar la contraseña. " + error.message);
+      return;
+    }
+    $("rm-admin-new-password-form").reset();
+    recoveryMode = false;
+    message(loginStatus, "Contraseña creada correctamente. Ahora entra con tu correo y tu nueva contraseña.");
+    await client.auth.signOut();
+    await showSession(null);
+  });
+
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      recoveryMode = true;
+      loginPanel.hidden = true;
+      dashboard.hidden = true;
+      $("rm-admin-new-password-form").hidden = false;
+      message(loginStatus, "Crea tu nueva contraseña para la administración.");
+      return;
+    }
+    if (event === "SIGNED_OUT") recoveryMode = false;
     showSession(session).catch(error => message(loginStatus, error.message));
   });
   window.addEventListener("rm-private-state", () => {
