@@ -418,20 +418,20 @@
   loginForm.addEventListener("submit", async event => {
     event.preventDefault();
     const email = $("rm-admin-email").value.trim().toLowerCase();
+    const password = $("rm-admin-password").value;
     if (email !== OWNER_EMAIL) {
       message(loginStatus, "Usa el correo administrador autorizado.");
       return;
     }
-    message(loginStatus, "Enviando enlace seguro…");
-    const { error } = await client.auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: false,
-        emailRedirectTo: "https://ventasrodrigomaldonado-ux.github.io/RODRIGO-MALDONADO-PERFIL/"
-      }
-    });
-    if (error) message(loginStatus, error.message);
-    else message(loginStatus, "Listo. Revisa tu correo y abre el enlace para autorizar la administración. No necesitas contraseña.");
+    if (!password) {
+      message(loginStatus, "Escribe la contraseña de administración.");
+      return;
+    }
+    message(loginStatus, "Verificando credenciales…");
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    $("rm-admin-password").value = "";
+    if (error) message(loginStatus, "No se pudo iniciar sesión. Verifica el correo y la contraseña de administración.");
+    else message(loginStatus, "Acceso administrativo autorizado.");
   });
 
   $("rm-leads-refresh")?.addEventListener("click", () => loadLeads().catch(error => message($("rm-leads-status"), error.message)));
