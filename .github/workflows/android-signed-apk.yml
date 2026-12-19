@@ -47,6 +47,17 @@ jobs:
       - name: Sincronizar perfil con Android
         run: npx cap sync android
 
+      - name: Generar icono y pantalla de apertura con la identidad del perfil
+        run: |
+          set -e
+          mkdir -p assets
+          cp images/icon-512.png assets/icon.png
+          cp images/logo-rodrigo.png assets/splash.png
+          npm install --save-dev @capacitor/assets
+          npx capacitor-assets generate --android --iconBackgroundColor '#0a0a0a' --splashBackgroundColor '#0a0a0a'
+          test -d android/app/src/main/res/mipmap-hdpi
+          test -f android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+
       - name: Configurar firma privada
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
