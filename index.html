@@ -769,9 +769,9 @@ Visitar catálogo
     </div>
     <div class="footer-menu">
       
+      <a id="rm-crm-trigger" href="https://crmarketinmobiliario-del.github.io/CRM-MARKETINMOBILIARIO/crm.html" target="_blank" rel="noopener" aria-label="Abrir CRM inmobiliario">CRM</a>
       <button id="rm-private-trigger" type="button" aria-label="Abrir menú personal" aria-controls="rm-private-layer" aria-expanded="false">
         <span class="footer-menu-icon" aria-hidden="true">☰</span>
-        
       </button>
     </div>
   </div>
@@ -783,7 +783,7 @@ Visitar catálogo
   <section id="rm-private-panel" role="dialog" aria-modal="true" aria-labelledby="rm-private-title">
     <button id="rm-private-close" type="button" aria-label="Cerrar menú">×</button>
     <h2 id="rm-private-title">Área personal</h2>
-    <p>Este espacio es personal y se protege con tu PIN. El acceso al CRM conserva su usuario y contraseña de Supabase.</p>
+    <p>Este menú se protege con tu PIN personal. Desde aquí puedes entrar a la administración del perfil, que solicita sus propias credenciales.</p>
     <form id="rm-private-pin-form">
       <label id="rm-private-pin-label" for="rm-private-pin">Crea tu PIN personal de 6 dígitos</label>
       <input id="rm-private-pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
@@ -791,16 +791,17 @@ Visitar catálogo
       <input id="rm-private-confirm" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6}" minlength="6" maxlength="6" hidden>
       <button id="rm-private-pin-submit" class="rm-private-action" type="submit">Guardar PIN</button>
     </form>
-    <a id="rm-private-crm" class="rm-private-action" href="https://crmarketinmobiliario-del.github.io/CRM-MARKETINMOBILIARIO/crm.html" hidden>Entrar al CRM inmobiliario</a>
     <button id="rm-private-lock" class="rm-private-action secondary" type="button" hidden>Bloquear menú</button>
     <p id="rm-private-status" role="status" aria-live="polite"></p>
     <div id="rm-admin-login" hidden>
       <h3>Administración del perfil</h3>
-      <p>Te enviaremos un enlace seguro a tu correo autorizado para entrar sin contraseña.</p>
+      <p>Este acceso es independiente del PIN del menú y del CRM.</p>
       <form id="rm-admin-login-form">
         <label for="rm-admin-email">Correo administrador</label>
-        <input id="rm-admin-email" type="email" autocomplete="email" value="ventas.rodrigomaldonado@gmail.com" required>
-        <button class="rm-private-action" type="submit">Enviar acceso a mi correo</button>
+        <input id="rm-admin-email" type="email" autocomplete="username" value="ventas.rodrigomaldonado@gmail.com" required>
+        <label for="rm-admin-password">Contraseña de administración</label>
+        <input id="rm-admin-password" type="password" autocomplete="current-password" required>
+        <button class="rm-private-action" type="submit">Entrar a administración</button>
       </form>
       <p id="rm-admin-login-status" role="status" aria-live="polite"></p>
     </div>
