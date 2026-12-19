@@ -65,6 +65,32 @@ jobs:
           test -f android/app/src/main/res/mipmap-hdpi/ic_launcher.png
           test -f android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
 
+      - name: Fijar icono oficial de la aplicación Android
+        run: |
+          set -e
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          test -s "$MANIFEST"
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          tree = ET.parse(path)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+          app = root.find("application")
+          if app is None:
+              raise SystemExit("No se encontró el elemento application en AndroidManifest.xml")
+          app.set(ns + "icon", "@mipmap/ic_launcher")
+          app.set(ns + "roundIcon", "@mipmap/ic_launcher")
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          print("ICONO ANDROID:", app.get(ns + "icon"))
+          print("ICONO REDONDO ANDROID:", app.get(ns + "roundIcon"))
+          PY
+          grep -n 'android:icon\|android:roundIcon' "$MANIFEST"
+          test -f android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          test -f android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
+
       - name: Configurar firma privada
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
