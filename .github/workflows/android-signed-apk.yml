@@ -47,16 +47,23 @@ jobs:
       - name: Sincronizar perfil con Android
         run: npx cap sync android
 
-      - name: Generar icono y pantalla de apertura con la identidad del perfil
+      - name: Preparar imágenes de identidad Android
         run: |
           set -e
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
           mkdir -p assets
-          cp images/icon-512.png assets/icon.png
-          cp images/logo-rodrigo.png assets/splash.png
+          convert images/icon-512.png -resize 1024x1024 -background '#0a0a0a' -gravity center -extent 1024x1024 PNG32:assets/icon.png
+          convert images/logo-rodrigo.png -resize 1900x1900 -background '#0a0a0a' -gravity center -extent 2732x2732 PNG32:assets/splash.png
+          identify assets/icon.png assets/splash.png
+
+      - name: Generar iconos y pantalla de apertura Android
+        run: |
+          set -e
           npm install --save-dev @capacitor/assets
           npx capacitor-assets generate --android --iconBackgroundColor '#0a0a0a' --splashBackgroundColor '#0a0a0a'
-          test -d android/app/src/main/res/mipmap-hdpi
           test -f android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          test -f android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
 
       - name: Configurar firma privada
         env:
