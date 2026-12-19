@@ -63,27 +63,39 @@
 }
 
 .lead-qr-caption {
-  margin: 0;
-  color: #ddd;
-  font-size: 13px;
-  line-height: 1.7;
+  margin: 2px 0 0;
+  color: #f3d77d;
+  font-family: "Playfair Display", serif;
+  font-size: 21px;
+  line-height: 1.45;
   text-align: center;
 }
 
 .lead-qr-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   max-width: 100%;
+  margin-top: 2px;
+  padding: 11px 22px;
+  border: 1px solid rgba(212, 175, 55, 0.62);
+  border-radius: 999px;
   color: #f3d77d;
-  font-size: 13px;
+  background: rgba(212, 175, 55, 0.08);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   line-height: 1.6;
   text-align: center;
-  text-decoration: underline;
-  text-decoration-color: rgba(243, 215, 125, 0.55);
-  text-underline-offset: 4px;
+  text-decoration: none;
   overflow-wrap: anywhere;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
 .lead-qr-link:hover {
+  border-color: #f3d77d;
   color: #fff0b5;
+  background: rgba(212, 175, 55, 0.16);
 }
 
 @media(max-width: 600px) {
