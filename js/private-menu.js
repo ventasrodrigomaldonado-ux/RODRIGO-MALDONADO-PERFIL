@@ -10,11 +10,10 @@
   const confirmLabel = document.getElementById("rm-private-confirm-label");
   const label = document.getElementById("rm-private-pin-label");
   const submit = document.getElementById("rm-private-pin-submit");
-  const crm = document.getElementById("rm-private-crm");
   const lock = document.getElementById("rm-private-lock");
   const status = document.getElementById("rm-private-status");
   const STORAGE_KEY = "rm_private_pin_v1";
-  if (!trigger || !layer || !close || !form || !input || !confirmInput || !confirmLabel || !crm || !lock) return;
+  if (!trigger || !layer || !close || !form || !input || !confirmInput || !confirmLabel || !lock) return;
 
   let unlocked = false;
   window.rmPrivateMenuUnlocked = false;
@@ -41,7 +40,6 @@
     document.getElementById("rm-admin-login")?.setAttribute("hidden", "");
     document.getElementById("rm-admin-dashboard")?.setAttribute("hidden", "");
     window.dispatchEvent(new Event("rm-private-state"));
-    crm.hidden = true;
     lock.hidden = true;
     form.hidden = false;
     const creating = !stored;
@@ -61,7 +59,6 @@
     window.rmPrivateMenuUnlocked = true;
     window.dispatchEvent(new Event("rm-private-state"));
     form.hidden = true;
-    crm.hidden = false;
     lock.hidden = false;
     status.textContent = "Menú desbloqueado. El CRM te identificará con tu cuenta de Supabase.";
   }
