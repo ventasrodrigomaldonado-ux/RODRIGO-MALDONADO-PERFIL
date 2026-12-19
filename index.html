@@ -803,6 +803,14 @@ Visitar catálogo
         <input id="rm-admin-password" type="password" autocomplete="current-password" required>
         <button class="rm-private-action" type="submit">Entrar a administración</button>
       </form>
+      <button id="rm-admin-password-reset" class="rm-private-action secondary" type="button">Crear o recuperar contraseña</button>
+      <form id="rm-admin-new-password-form" hidden>
+        <label for="rm-admin-new-password">Nueva contraseña</label>
+        <input id="rm-admin-new-password" type="password" autocomplete="new-password" minlength="8" required>
+        <label for="rm-admin-confirm-password">Confirmar nueva contraseña</label>
+        <input id="rm-admin-confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="rm-private-action" type="submit">Guardar nueva contraseña</button>
+      </form>
       <p id="rm-admin-login-status" role="status" aria-live="polite"></p>
     </div>
     <div id="rm-admin-dashboard" hidden>
