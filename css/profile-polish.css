@@ -194,3 +194,72 @@
     gap: 10px;
   }
 }
+
+/* Refinamiento de navegación, legibilidad y accesibilidad sin cambiar la identidad visual. */
+.section[id] {
+  scroll-margin-top: 104px;
+}
+.hero h1 {
+  max-width: 980px;
+  text-wrap: balance;
+}
+.hero p,
+.about-text p,
+.anchor-content p,
+.property-info p {
+  text-wrap: pretty;
+}
+.property-item {
+  min-width: 0;
+}
+.property-info {
+  min-width: 0;
+}
+.property-price {
+  max-width: 240px;
+  white-space: normal;
+  text-align: right;
+  line-height: 1.35;
+}
+.anchor-card img,
+.property-item img,
+.about-image img {
+  backface-visibility: hidden;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #f3d77d;
+  outline-offset: 4px;
+}
+@media (max-width: 950px) {
+  .section[id] {
+    scroll-margin-top: 132px;
+  }
+  .property-price {
+    max-width: none;
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .about-box,
+  .anchor-card,
+  .property-item,
+  .final-box {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
