@@ -278,20 +278,21 @@
       }
     }
 
-// Si el catálogo administrable todavía está vacío, conserva el catálogo estático publicado.
-    if (!Array.isArray(spaces) || spaces.length === 0) return;
-
     const anchors = document.querySelector(".anchor-grid");
     const list = document.querySelector(".property-list");
-    if (!anchors || !list) return;
-    anchors.replaceChildren();
-    list.replaceChildren();
+    if (!anchors || !list || !Array.isArray(spaces)) return;
+
+    // Mantiene las propiedades originales y actualiza únicamente las tarjetas administradas en Supabase.
+    anchors.querySelectorAll("[data-rm-space-id]").forEach(node => node.remove());
+    list.querySelectorAll("[data-rm-space-id]").forEach(node => node.remove());
+
     spaces.forEach(space => {
       const href = space.public_url || "#contacto";
       const imageUrl = publicImage(space.cover_path);
       if (space.display_section === "principal") {
         const card = document.createElement("div");
         card.className = "anchor-card";
+        card.dataset.rmSpaceId = space.id;
         const img = document.createElement("img");
         img.src = imageUrl;
         img.alt = space.title;
@@ -331,6 +332,7 @@
       } else {
         const item = document.createElement("div");
         item.className = "property-item";
+        item.dataset.rmSpaceId = space.id;
         const img = document.createElement("img");
         img.src = imageUrl;
         img.alt = space.title;
