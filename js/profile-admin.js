@@ -241,10 +241,7 @@
         });
       }
     }
-    // Si el catálogo administrable todavía está vacío, conserva el catálogo estático publicado.
-    if (!Array.isArray(spaces) || spaces.length === 0) return;
-
-    if (profile) {
+        if (profile) {
       const publicName = profile.full_name || "";
       if (publicName) {
         document.querySelectorAll(".nav-logo, .footer-contact-card h2, #perfil .section-header h2").forEach(node => {
@@ -280,6 +277,9 @@
         });
       }
     }
+
+// Si el catálogo administrable todavía está vacío, conserva el catálogo estático publicado.
+    if (!Array.isArray(spaces) || spaces.length === 0) return;
 
     const anchors = document.querySelector(".anchor-grid");
     const list = document.querySelector(".property-list");
