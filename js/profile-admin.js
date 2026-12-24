@@ -286,6 +286,8 @@
     anchors.querySelectorAll("[data-rm-space-id]").forEach(node => node.remove());
     list.querySelectorAll("[data-rm-space-id]").forEach(node => node.remove());
 
+    const contactNumber = (profile?.whatsapp || profile?.phone || "523221340289").replace(/[^0-9]/g, "");
+
     spaces.forEach(space => {
       const href = space.public_url || "#contacto";
       const imageUrl = publicImage(space.cover_path);
@@ -296,6 +298,8 @@
         const img = document.createElement("img");
         img.src = imageUrl;
         img.alt = space.title;
+        img.loading = "lazy";
+        img.decoding = "async";
         const content = document.createElement("div");
         content.className = "anchor-content";
         const title = document.createElement("h3");
@@ -321,7 +325,7 @@
         view.textContent = "Ver propiedad";
         const contact = document.createElement("a");
         contact.className = "btn btn-gold";
-        contact.href = "https://wa.me/523221340289";
+        contact.href = "https://wa.me/" + contactNumber;
         contact.target = "_blank";
         contact.rel = "noopener";
         contact.textContent = "Concertar visita";
@@ -336,6 +340,8 @@
         const img = document.createElement("img");
         img.src = imageUrl;
         img.alt = space.title;
+        img.loading = "lazy";
+        img.decoding = "async";
         const info = document.createElement("div");
         info.className = "property-info";
         const title = document.createElement("h3");
