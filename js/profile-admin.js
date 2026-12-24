@@ -278,6 +278,18 @@
       }
     }
 
+    // Retira cualquier ficha residual de Casa Gobernadores, sea estática o dinámica.
+    const normalizePropertyTitle = value => (value || "")
+      .normalize("NFD")
+      .replace(/[\\u0300-\\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+    document.querySelectorAll(".anchor-card, .property-item").forEach(card => {
+      const title = card.querySelector("h3")?.textContent || "";
+      if (normalizePropertyTitle(title).includes("gobernador")) card.remove();
+    });
+
     const anchors = document.querySelector(".anchor-grid");
     const list = document.querySelector(".property-list");
     if (!anchors || !list || !Array.isArray(spaces)) return;
@@ -304,7 +316,7 @@
     const seenDynamic = new Set();
     const uniqueSpaces = spaces.filter(space => {
       const title = normalizeTitle(space.title);
-      if (!title || title.includes("gobernadores")) return false;
+      if (!title || title.includes("gobernador")) return false;
       if (staticTitles.has(title) || seenDynamic.has(title)) return false;
       seenDynamic.add(title);
       return true;
