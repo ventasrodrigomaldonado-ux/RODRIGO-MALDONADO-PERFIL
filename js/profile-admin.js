@@ -288,7 +288,29 @@
 
     const contactNumber = (profile?.whatsapp || profile?.phone || "523221340289").replace(/[^0-9]/g, "");
 
-    spaces.forEach(space => {
+    // Evita duplicar propiedades que ya están publicadas de forma fija en el HTML.
+    // También bloquea Casa Gobernadores y deduplica registros dinámicos.
+    const normalizeTitle = value => (value || "")
+      .normalize("NFD")
+      .replace(/[\\u0300-\\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+    const staticTitles = new Set(
+      [...document.querySelectorAll(".anchor-grid .anchor-card h3, .property-list .property-item h3")]
+        .map(node => normalizeTitle(node.textContent))
+        .filter(Boolean)
+    );
+    const seenDynamic = new Set();
+    const uniqueSpaces = spaces.filter(space => {
+      const title = normalizeTitle(space.title);
+      if (!title || title.includes("gobernadores")) return false;
+      if (staticTitles.has(title) || seenDynamic.has(title)) return false;
+      seenDynamic.add(title);
+      return true;
+    });
+
+    uniqueSpaces.forEach(space => {
       const href = space.public_url || "#contacto";
       const imageUrl = publicImage(space.cover_path);
       if (space.display_section === "principal") {
