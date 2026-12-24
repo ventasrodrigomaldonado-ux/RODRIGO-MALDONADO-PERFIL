@@ -158,3 +158,43 @@ PREMIUM REAL ESTATE PROFILE
 Powered by Barrio Digital
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `);
+
+
+/* Copiar enlace público del perfil para compartirlo fácilmente. */
+const copyProfileButton = document.getElementById("rm-copy-profile");
+const copyProfileStatus = document.getElementById("rm-copy-status");
+
+if (copyProfileButton) {
+  copyProfileButton.addEventListener("click", async () => {
+    const publicProfileUrl = window.location.href.split("#")[0].split("?")[0];
+    const showCopyStatus = message => {
+      if (copyProfileStatus) copyProfileStatus.textContent = message;
+    };
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(publicProfileUrl);
+      } else {
+        const temporaryInput = document.createElement("textarea");
+        temporaryInput.value = publicProfileUrl;
+        temporaryInput.setAttribute("readonly", "");
+        temporaryInput.style.position = "fixed";
+        temporaryInput.style.opacity = "0";
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+        const copied = document.execCommand("copy");
+        temporaryInput.remove();
+        if (!copied) throw new Error("No se pudo copiar el enlace.");
+      }
+
+      showCopyStatus("Enlace copiado");
+      copyProfileButton.textContent = "¡Copiado!";
+      window.setTimeout(() => {
+        copyProfileButton.textContent = "Copiar enlace";
+        showCopyStatus("");
+      }, 2400);
+    } catch (error) {
+      showCopyStatus("No se pudo copiar. Mantén presionado el enlace del navegador.");
+    }
+  });
+}
