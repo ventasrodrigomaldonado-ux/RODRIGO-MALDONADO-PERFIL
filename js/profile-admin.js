@@ -241,7 +241,46 @@
         });
       }
     }
-    if (!spaces) return;
+    // Si el catálogo administrable todavía está vacío, conserva el catálogo estático publicado.
+    if (!Array.isArray(spaces) || spaces.length === 0) return;
+
+    if (profile) {
+      const publicName = profile.full_name || "";
+      if (publicName) {
+        document.querySelectorAll(".nav-logo, .footer-contact-card h2, #perfil .section-header h2").forEach(node => {
+          node.textContent = publicName;
+        });
+      }
+      const publicTitle = profile.professional_title || "";
+      if (publicTitle) {
+        document.querySelectorAll(".hero-badge, .footer-role").forEach(node => {
+          node.textContent = publicTitle;
+        });
+      }
+      const publicPhone = (profile.phone || "").trim();
+      const publicPhoneHref = publicPhone.replace(/[^0-9+]/g, "");
+      if (publicPhone && publicPhoneHref) {
+        document.querySelectorAll('a[href^="tel:"]').forEach(node => {
+          node.href = "tel:" + publicPhoneHref;
+          node.textContent = publicPhone;
+        });
+      }
+      const publicWhatsapp = (profile.whatsapp || profile.phone || "").replace(/[^0-9]/g, "");
+      if (publicWhatsapp) {
+        document.querySelectorAll('a[href^="https://wa.me/"]').forEach(node => {
+          const current = new URL(node.href);
+          node.href = "https://wa.me/" + publicWhatsapp + current.search;
+        });
+      }
+      const publicEmail = (profile.email || "").trim();
+      if (publicEmail) {
+        document.querySelectorAll('a[href^="mailto:"]').forEach(node => {
+          node.href = "mailto:" + publicEmail;
+          node.textContent = publicEmail;
+        });
+      }
+    }
+
     const anchors = document.querySelector(".anchor-grid");
     const list = document.querySelector(".property-list");
     if (!anchors || !list) return;
